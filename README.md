@@ -14,12 +14,19 @@ explore key machine learning and statistical techniques.
 - **Languages:** Python, R
 - **Libraries:** Pandas, NumPy, Scikit-learn, 
                  Matplotlib, Seaborn, Keras
-- **Environment:** Jupyter Notebook
 - **Methods:** EDA, Feature Engineering, 
                Model Evaluation, Cross-Validation
 
 ---
+## 📂 Repository Files
 
+| File | Description |
+|------|-------------|
+| 📓 `Assignment 1` | Generalized Linear Models |
+| 📓 `Assignment 2` | Ensemble Tree Models  |
+| 📓 `Assignment 3` | Neural Networks  |
+
+---
 ## 📈 Skills Demonstrated
 ✅ Data Cleaning & Preprocessing  
 ✅ Exploratory Data Analysis (EDA)  
