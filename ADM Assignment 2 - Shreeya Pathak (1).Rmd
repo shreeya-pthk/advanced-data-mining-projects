@@ -1,0 +1,313 @@
+---
+title: "ADM Assignment_2"
+author: "Shreeya Pathak"
+date: "`r Sys.Date()`"
+output:
+  word_document:
+    toc: true
+  html_document:
+    toc: true
+    toc_float: true
+    theme: cerulean
+    highlight: tango
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## PART- A
+
+### QA1. What is the key idea behind bagging? Can bagging deal both with high variance (overfitting) and high bias (underfitting)?
+
+**Bagging:** The Bagging Technique is an ensemble learning technique that aims to improve the model’s stability and accuracy by reducing high variance or overfitting. Bagging is also known as Bootstrap Aggregation. In Bagging, each model or the bag is trained on sample training data with replacement which means each bag can have multiple same observations and in-the-bag sample is generally considered as 2/3rd of total sample and the observation which are not in a particular bag is considered as out-of-bag sample. A single model/Bag, also known as a base or weak learner, may not perform well individually due to high variance or high bias. However, when weak learners are aggregated, they can form a strong learner, as their combination reduces bias or variance, yielding better model performance. Bagging method must consider to very important aspects while model building: 1. Competence 2. Diversity
+
+Thus Each Bag or model must be competent enough to perform better than a random model to be competent enough ideally overfitted on its sample training data and Bags have randomly selected with replacement data points to build diversity between the different bags.
+
+Yes, Bagging can deal with the high variance within a learning algorithm because in process of combining many bags/models to build ensemble model, the overfitted single bags cancels out the fluctuations caused by any single overfitted/weak learner model due to the diversity between the bags. This is why it works particularly well with high-variance models like decision trees.
+
+No, In the Bagging technique, each model is built to have high variance and its overfitted to samples in it. Also, many high variance bags in an ensemble model bring diversity to get generalized ensemble model. Thus, Bagging does not reduce bias and if the individual base learners themselves are too simple that they have high bias, then averaging several biased models will still produce a biased result.
+
+Therefore, bagging mainly addresses variance, but the not bias. Thus, Bagging deals with overfitting effectively but not much effective in handling underfitting.
+
+
+### QA2. Why bagging models are computationally more efficient when compared to boosting models with the same number of weak learners?
+
+Bagging models are computationally more efficient when compared to boosting models with the same number of weak learners because of the below mentioned reasons.
+
+**Parallelization Vs Seqeuntial Training:** In bagging, each weak learner is trained independently on a different bootstrap sample. Since the models do not rely on one another, they can be trained in parallel using multiple cores or machines. In contrast, boosting trains its weak learners sequentially. Each new model is built to correct the errors of the previous one, so the next model cannot begin training until the earlier one is completed. This sequential dependency makes boosting inherently slower.
+
+**Computation per iteration:** Bagging also requires less computation per iteration as in bagging model training, Each learner simply fits a random sample of the data without adjusting weights or residuals. Whereas in Boosting, each iteration involves calculation of observation weights or residuals, which adds additional computation at each step.
+
+**Complexity of obtaining the final ensemble model result:** Finally, the way results are combined differs in complexity. Bagging aggregates predictions through simple averaging for regression tasks or majority voting for classification tasks, which is computationally light. Boosting involves continuous updates of every model to the next model for model weights or gradients, making the process more computationally intensive on overall basis.
+
+
+### QA3. James is thinking of creating an ensemble mode to predict whether a given stock will go up or down in the next week. He has trained several decision tree models but each model is not performing any better than a random model. The models are also very similar to each other. Do you think creating an ensemble model by combining these tree models can boost the performance? Discuss your answer.
+
+In this case, creating an ensemble model by **combining the existing decision tree models which are poorer than the random model is unlikely to improve performance.** As Ensemble methods such as bagging or boosting work best when the **individual models are both competent and diverse,** that is, when they make different types of errors and models are not similar to each other in performance. In this situation, the decision trees are performing no better than random guessing and are also very similar to each other. When models are highly correlated and inaccurate, consolidating their prediction performance does not result in better result, so the ensemble will likely produce similar results to the individual decision trees.
+
+To improve performance, first focus must be on improving the training performance of each model such that the model becomes stronger and also bringing the diversity between the models. This could involve adjusting the model parameters (for example, by varying tree depth or feature subsets), improving data pre-processing, adding more informative predictors, or using techniques like feature engineering. Once the individual models show at least some predictive skill and variation, then building an ensemble models such as a Random Forest or a adaBoosting model could help enhance accuracy and stability.
+
+**In summary, No, an ensemble cannot boost performance for poor and highly similar base models. It becomes effective only when individual learners provide are diverse and competent.**
+
+### QA4. Consider the following Table that classifies some objects into two classes of edible (+) and non- edible (-), based on some characteristics such as the object color, size and shape. What would be the Information gain for splitting the dataset based on the “Size” attribute?
+
+**Solution:**
+
+**Entropy is the measure of impurity in a group of data sample and it is denoted by H.**
+
+**Entropy** $H = Σ_i−P_ilog_2 Pi$
+
+Where $Pi$ is the probability of class i.
+
+where entropy $H(⋅)$ is
+
+$H(X)=−P+log_2P+−P_−log_2P_−$
+
+with $P+$ and $P−$ are the proportions of edible (++) and non-edible (–) examples.
+
+**Information Gain:** Information Gain is the expected reduction in entropy to target variable Y for data sample due to splitting.
+
+The information gain is calculated as the difference between parent entropy and weighted average entropy of children.
+
+Therefore **Information Gain = entropy(Parent) - [(Weighted) Average Entropy(Children)]**
+
+The dataset contains 16 samples in total and has binary class as Edible and Non-edible.
+
+* Edible (++) = 9
+
+* Non-edible (–) = 7
+
+When split by Size:
+
+* Size = Small: 8 samples (6 edible, 2 non-edible)
+
+* Size = Large: 8 samples (3 edible, 5 non-edible)
+
+**Entropy calculation of the parent:**
+
+For the parent dataset: Proportion of edible $P_+ = 9/16 ≈ 0.563$
+
+Proportion of non-edible $P_− = 7/16 ≈ 0.437$
+
+$H(Parent)=−P+log_2P+−P_−log_2P− ≈ – (0.563 × log₂ 0.563) – (0.437 × log₂ 0.437)$
+
+$≈ – (0.563 × -0.828) – (0.437 × -1.194)$
+
+$≈ 0.466 - (-521) ≈ 0.988$
+
+**Entropy calculation for each child subset**
+
+For **Small Size:**
+
+Proportion of edible $P_+ = 6/8 = 0.75$
+
+Proportion of non-edible $P_− = 2/8 = 0.25$
+
+Entropy = $H(Child subset1)=−P+log_2P_+−P_−log_2P_−$
+
+$= – (0.75 × log₂ 0.75) – (0.25 × log₂ 0.25)$
+
+$≈ – (0.75 × -0.415) – (0.25 × -2)$
+
+$≈ 0.311 - (-0.5) ≈ 0.811$
+
+For **Large Size:**
+
+Proportion of edible = 3/8 = 0.375
+
+Proportion of non-edible = 5/8 = 0.625
+
+Entropy = $H(Child subset2)=−P+log_2P_+−P_−log_2P_−$
+
+$= – (0.375 × log₂ 0.375) – (0.625 × log₂ 0.625)$
+
+$≈ – (0.375 × -1.415) – (0.625 × -0.678) ≈ 0.954$
+
+**Weighted Average Entropy Calculation After The Split**
+
+Weighted average = $(8/16 × 0.811) + (8/16 × 0.954)$
+
+$= 0.4055 + 0.477 ≈ 0.883$
+
+**Information Gain Calculation**
+
+Information Gain for “Size” = Parent Entropy – Weighted Average Entropy(Child Subsets)
+
+$= 0.988 – 0.883 = 0.105$
+
+**Conclusion:**
+
+The Information Gain for the attribute Size is 0.105, indicating that it provides only a small reduction in uncertainty about whether an object is edible or not. This suggests that Size may or may not be the strongest predictor, and other attributes such as color or shape may offer better separation between classes.
+
+### QA5. Why is it important that the m parameter (number of attributes available at each split) to be optimally set in random forest models? Discuss the implications of setting this parameter too small or too large.
+
+In Random Forest model, the parameter m controls how many predictor variables or attributes are randomly selected for consideration for splitting at each node in a decision tree. Setting this hyper parameter is very important because it directly affects both the diversity and compentence of the individual decision trees in the forest, which altogether determine the model’s overall performance.
+
+**If M is Too Small:** When m is set too small, each tree in the forest uses only a very limited number of features at each split. This increases the diversity among the trees since different subsets of features are likely to be used, reducing correlation between trees. However, it can also lead to weaker individual trees because they may not have access to the most informative predictors. As a result, the overall model may suffer from higher bias and lower predictive accuracy due to underfitting.
+
+**If M is Too Large:** On the other hand, when m is set too large, each split considers many or even all predictors, making the trees more similar to one another. This reduces diversity and increases correlation between trees, weakening the averaging benefit that helps Random Forest reduce variance. While individual trees may become stronger, the ensemble may lose its ability to generalize well, leading to higher variance and potential overfitting.
+
+Therefore, the optimal choice of m strikes a balance between individual tree strength and forest diversity. Selecting m too small increases bias, while setting it too large increases variance. Proper tuning of this parameter ensures that the Random Forest achieves good predictive performance and generalizes effectively to unseen data.
+
+## PART- B
+
+```{r}
+library(ISLR)
+library(dplyr)
+library(glmnet) 
+library(caret)
+library(rpart)
+library(rpart.plot)
+library(rattle)
+```
+
+```{r}
+carseats_filtered <- Carseats %>% select("Sales", "Price",
+"Advertising","Population","Age","Income","Education")
+```
+
+```{r}
+# Train the model using rpart (decision tree regression)
+tree_model <- rpart(Sales~., data = carseats_filtered, method = "anova")
+summary(tree_model)
+```
+```{r}
+fancyRpartPlot(tree_model)
+```
+
+### QB1. Build a decision tree regression model to predict Sales based on all other attributes (“Price”, “Advertising”, “Population”, “Age”, “Income” and “Education”). Which attribute is used at the top of the tree (the root node) for splitting? Hint: you can either plot () and text() functions or use the summary() function to see the decision tree rules.
+
+**Answer:** From the plotted decision tree, the topmost node represents the root split, and in this model, Price serves as the splitting variable at that level. This indicates that among all available predictors—Price, Advertising, Population, Age, Income, and Education, the Price variable contributes the most to explaining variations in Sales.
+
+In decision tree modeling, the algorithm evaluates all predictors and selects the one that provides the maximum information gain or reduction in entropy (for classification) or the greatest decrease in variance (for regression). Here, because the model predicts a continuous target (Sales), the tree minimizes the variance within the resulting child nodes. The variable that achieves the largest drop in variance between parent and child nodes is chosen for the split.
+
+Thus, Price appears at the root because it offers the highest information gain, meaning it partitions the data in a way that makes the resulting groups more homogeneous with respect to Sales. In practical terms, this implies that differences in Price account for the largest share of variability in Sales, making it the most influential factor at the initial level of the model.
+
+**In summary, the tree selects Price at the root because it produces the most substantial reduction in entropy and variance, leading to the highest information gain and thus improving the predictive accuracy of the model more than any other variable.**
+
+### QB2. Consider the following input: • Sales=9 • Price=6.54 • Population=124 • Advertising=0 • Age=76 • Income= 110 • Education=10 What will be the estimated Sales for this record using the decision tree model?
+
+```{r}
+# Given input values
+carseat_new <- data.frame(
+  Sales = 9,          
+  Price = 6.54,
+  Population = 124,
+  Advertising = 0,
+  Age = 76,
+  Income = 110,
+  Education = 10
+)
+
+# Predicting Sales using the trained decision tree model
+predicted_sales <- predict(tree_model, newdata = carseat_new)
+
+# Display the predicted Sales value
+round(predicted_sales,2)
+```
+**Answer:** Using the previously built decision tree model, the estimated Sales for the new data is 9.58625. This prediction means that, based on the model’s learned relationships, a product with a Price of 6.54, no advertising, and the given demographic and market characteristics (Population = 124, Age = 76, Income = 110, Education = 10) is expected to achieve sales of around 9.59 units with an error of ~0.59 as Actual Sales $(Y=9)$ whereas predicted Sales $(Y‘=9.59)$
+
+The prediction is obtained by tracing the record through the tree’s splitting rules, primarily guided by variables such as Price, which appeared as the most influential factor in earlier analysis. Each split in the tree narrows the possible range of sales by grouping similar records together based on how predictors affect sales outcomes.
+
+**Overall, the predicted value reflects how the model captures the combined effect of pricing and market factors on sales performance, with Price playing a central role in determining the final estimate.**
+
+### QB3. Use the caret function to train a random forest (method=’rf’) for the same dataset. Use the caret default settings. By default, caret will examine the “mtry” values of 2,4, and 6. Recall that mtry is the number of attributes available for splitting at each splitting node. Which mtry value gives the best performance? (Make sure to set the random number generator seed to 123)
+
+```{r}
+# 1. Load the library so R recognizes the 'train' function
+library(caret)
+
+# Set random seed for reproducibility
+set.seed(123)
+
+# Assume your dataset is named 'dataset' and the target variable is 'Sales'
+# Train a Random Forest model using caret
+rf_model <- train(
+  Sales ~ ., 
+  data = carseats_filtered, 
+  method = "rf",
+  trControl = trainControl(method = "cv", number = 10) # 10-fold cross-validation
+)
+
+# Display model results
+rf_model
+```
+
+
+```{r}
+# To view which mtry performed best
+rf_model$bestTune
+```
+
+
+
+**Answer:** The random forest model was trained using the caret package with default settings and 10-fold cross-validation. The tuning parameter mtry was tested at values of 2, 4, and 6, representing the number of predictors randomly considered at each split.
+
+From the results, the mtry = 2 configuration produced the lowest RMSE (2.3649) and the highest R-squared value (0.3008) among the tested values. This means that when the model considered two predictors at each node, it achieved the most accurate and stable predictions for Sales on unseen data.
+
+The finding suggests that using fewer predictors per split helps maintain better tree diversity, reducing the correlation among trees and improving the overall performance of the random forest. In contrast, higher mtry values (4 or 6) slightly increased prediction error, likely due to reduced randomness and less model variation.
+
+**In summary, the best-performing model was obtained with mtry = 2, indicating that allowing only two predictors at each split leads to the most effective balance between bias and variance for this dataset.**
+
+### QB4. Customize the search grid by checking the model’s performance for mtry values of 2, 3 and 5 using 3 repeats of 5-fold cross validation.
+
+```{r}
+# Set random seed for reproducibility
+set.seed(123)
+
+# Train Random Forest model with customized settings
+rf_custom <- train(
+  Sales ~ .,
+  data = carseats_filtered,
+  method = "rf",
+  tuneGrid = expand.grid(mtry = c(2, 3, 5)),
+  trControl = trainControl(method = "repeatedcv", number = 5, repeats = 3)
+)
+
+# Display model summary
+rf_custom
+```
+
+```{r}
+# Show the best tuning parameter
+rf_custom$bestTune
+```
+
+**Answer:** The random forest model was trained using a customized tuning grid with mtry values of 2, 3, and 5, and evaluated through 3 repeats of 5-fold cross-validation to ensure consistent and reliable performance estimates.
+
+From the results, the model achieved the lowest RMSE (2.4014) and the highest R-squared (0.2858) when mtry = 3. This indicates that allowing three predictors to be considered at each split produced the best balance between model accuracy and stability.
+
+When mtry = 2, the model performed slightly worse, likely because fewer variables per split limited the diversity of potential splits, leading to slightly higher prediction error. Conversely, mtry = 5 introduced more predictors at each split, which may have reduced randomness among trees and slightly increased the RMSE.
+
+**Overall, the best-performing configuration was obtained with mtry = 3, suggesting that considering three predictors at each node results in an effective trade-off between bias and variance, improving the model’s ability to generalize to new data.**
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
