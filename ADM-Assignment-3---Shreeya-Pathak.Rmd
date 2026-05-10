@@ -1,0 +1,356 @@
+---
+title: "ADM Assignment_3"
+author: "Shreeya Pathak"
+date: "`r Sys.Date()`"
+output:
+  word_document:
+    toc: true
+  pdf_document:
+    toc: true
+  html_document:
+    toc: true
+    toc_float: true
+    theme: cerulean
+    highlight: tango
+---
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,       
+  message = FALSE,  
+  warning = FALSE,  
+  results = 'hold'  
+)
+```
+ 
+## PART A
+
+### QA1.What is the difference between SVM with hard margin and soft margin?
+
+A hard-margin SVM assumes that the training data are perfectly linearly separable. It searches for a separating hyperplane that:
+
+* Classifies all training observations correctly without any misclassification.
+
+* Aims to maximize the margin, i.e., the distance between the hyperplane and support vector i.e. the closest data points from each class.
+
+The hard-margin formulation imposes strict constraints: every observation must lie on the correct side of the margin. Because of this, it is very sensitive to noise and outliers. Even a single mislabeled or slightly perturbed point can make perfect separation impossible or lead to an unstable boundary.
+
+A soft-margin SVM relaxes these strict constraints by introducing slack variables that allow some points to violate the margin or to be misclassified. The objective of soft margin becomes a trade-off between maximizing the margin, and Minimizing the total amount of classification errors or data points lying inside the margin i.e. the margin violation.
+
+This trade-off is controlled by the cost parameter C. Soft-margin SVMs are therefore more robust for real-world data that are noisy or not exactly separable, and they are the standard choice in practice.
+
+### QA2.What is the role of the cost parameter, C, in SVM (with soft margin) classifiers? 
+
+In a soft-margin SVM, the cost parameter C controls how strongly the model penalizes margin violations and misclassifications.
+
+Mathematically, the optimization problem minimizes:
+
+$Min||W||^2+C.Σϵ_i$
+
+
+*  A term related to the **margin size** that encourages the large margin, and
+
+*  A term proportional to the **sum of slack variables $(ϵ)$ ** which penalizes on margin voilation, multiplied by C.
+
+**Interpretation:**
+
+* A **large C** heavily penalizes misclassifications. The model tends to fit the training data more closely, potentially achieving low training error but at the risk of **overfitting**, especially if the data contain noise or outliers. The margin may become narrower as the algorithm tries hard to classify more points correctly.
+
+* A **small C ** allows more violations of the margin and misclassifications on the training set in order to maintain a **wider margin** and a smoother decision boundary. This often increases training error, but can improve **generalization** to new data by avoiding overfitting.
+
+Thus, C governs the **bias–variance trade-off** in soft-margin SVMs and small C implies higher bias and lower variance, while large C implies lower bias and higher variance.
+
+### QA3. Will the perceptron be activated?
+
+**Given:** Input $x_1=0.1$ with weight $w_1=0.8$ Input $x_2=11.1$ with weight $w_2=−0.2$ Activation threshold = 2.8
+
+**Condition for the perceptron to activate:** $w_1.x_1+w_2.x_2≥2.8$
+
+**Computing weighted inputs:**
+
+$w_1.x_1=0.8×0.1=0.08$
+
+$w_2.x_2=11.1×(−0.2)=−2.22$
+
+**Net input:** $w_1.x_1+w_2.x_2=0.08+(−2.22)=−2.14$
+
+Net input=$−2.14≤2.8$
+
+As threshold for preceptron is 2.8 and Net input < Threshold. The preceptron will not be activated and the output of preceptron would be 0.
+
+### QA4. What is the role of alpha, the learning rate in the delta rule?
+
+In the **delta rule**, the weights are updated as
+
+$Δw_j=α(t−y)x_j$
+
+where
+
+$t$ is the target output,
+
+$y$ is the current output of the neuron,
+
+$x_j$ is the jjj-th input, and
+
+$⍺$ is the **learning rate.**
+
+The learning rate $α$, determines **how large each update to the weights will be:**
+
+With a **small $α$,** updates are small and learning is gradual. This typically makes training more stable and less likely to oscillate, but it may require many iterations to converge.
+
+With a **large $α$,** updates are large and learning progresses faster initially, but the algorithm can overshoot the region of minimum error, oscillate, or even diverge.
+
+Therefore, $α$ directly controls the **speed and stability** of learning under the delta rule. An appropriate learning rate balances convergence speed with reliability.
+
+In practical training scenarios, it is recommended to use a relatively larger learning rate during the initial iterations and gradually reduce it in later stages to promote faster early progress and more stable convergence as the algorithm approaches the minimum.
+
+## PART B – SVM and Neural Network Regression on Carseats
+
+
+
+```{r}
+# Load required libraries
+library(ISLR)
+library(dplyr)
+```
+```{r}
+library(caret)
+```
+```{r}
+library(nnet) 
+library(e1071)
+```
+```{r}
+# To filter the relevant attributes
+Carseats_Filtered <- Carseats %>% select(Sales, Price, Advertising, Population, Age, Income, Education)
+
+# Quick check (optional)
+str(Carseats_Filtered)
+```
+```{r}
+summary(Carseats_Filtered)
+```
+### QB1. Build a linear SVM regression model to predict Sales based on all other attributes (“Price”, “Advertising”, “Population”, “Age”, “Income” and “Education”). What is the R-squared of the model?
+
+
+```{r}
+
+set.seed(123) # For reproducibility
+
+# 10-fold cross-validation
+ctrl_svm_cv <- trainControl(
+  method = "cv",
+  number = 10
+)
+
+svm_linear_model <- train(
+  Sales ~ .,
+  data      = Carseats_Filtered,
+  method    = "svmLinear",
+  trControl = ctrl_svm_cv
+)
+
+
+# Linear SVM model results
+svm_linear_model
+```
+```{r}
+svm_linear_model$results 
+```
+
+```{r}
+svm_linear_model$bestTune
+```
+
+```{r}
+# Extract R-squared for the chosen C
+svm_best_row <- svm_linear_model$results[
+  svm_linear_model$results$C == svm_linear_model$bestTune$C, ]
+
+svm_r2 <- svm_best_row$Rsquared
+cat("The R-Squared for the Linear SVM Model:",round(svm_r2,3))
+```
+
+**Answer:** The linear SVM regression model, trained using 10-fold cross-validation, achieved an R-squared value ≅ 0.375. This indicates that the linear SVM explains about **37.5 %** of the variation in Sales across the Carseats dataset. While this level of explanatory power suggests a moderate ability to capture the linear relationships in the data, it also indicates that a substantial portion of the variability in Sales is influenced by nonlinear patterns or additional factors not captured by the linear SVM model.
+
+### QB2. Customize the search grid by checking the model’s performance for C parameter of 0.1,.5,1 and 10 using 2 repeats of 5-fold cross validation.
+
+```{r}
+set.seed(123)
+
+# Define the custom grid for C.
+svm_grid <- expand.grid(
+  C = c(0.1, 0.5, 1, 10)
+)
+
+# Repeated 5-fold CV with 2 repeats
+ctrl_svm_repeated <- trainControl(
+  method  = "repeatedcv",
+  number  = 5,
+  repeats = 2
+)
+
+svm_linear_grid_model <- train(
+  Sales ~ .,
+  data      = Carseats_Filtered,
+  method    = "svmLinear",
+  trControl = ctrl_svm_repeated,
+  tuneGrid  = svm_grid
+)
+
+# Full results by C
+svm_linear_grid_model$results
+```
+
+```{r}
+svm_linear_grid_model$bestTune
+```
+
+```{r}
+# Compact table for your report
+svm_linear_grid_model$results[, c("C", "RMSE", "Rsquared")]
+```
+
+**Answer:**
+
+The R-squared values across the four cost values fall within a narrow range (approximately 0.345–0.347), indicating that **changing the cost parameter had only a minor impact on the predictive ability** of the linear SVM model for this dataset.
+
+This pattern suggests that the linear relationships between the predictors and Sales are relatively stable under different regularization strengths, and the model does not overfit or underfit across this grid.
+
+* At **C = 0.1**, the model applies stronger regularization, producing a smoother regression surface with an R-squared of approximately **0.3462**.
+
+* Increasing the cost to **C = 0.5** yields the highest R-squared among the tested values **(0.3466)**, though the improvement over lower values is minimal.
+
+* At **C = 1**, performance slightly decreases to approximately **0.3457**, though this difference is not practically significant.
+
+* At **C = 10**, the model becomes more rigid, penalizing errors more heavily, yet the R-squared value **(0.3464)** remains very close to those of the other configurations.
+
+**Tuning Parameter:** The tuning procedure selected **C = 0.5** as the optimal value, as it achieved the highest cross-validated R-squared among the four C values also the lowest RMSE. This indicates that a **moderate level of regularization** provided the best trade off between flexibility and generalization performance for this dataset.
+
+### QB3. Train a neural network model to predict Sales based on all other attributes (“Price”,“Advertising”, “Population”, “Age”, “Income” and “Education”). Hint: use caret train() with method set to “nnet”. What is the R-square of the model with the best hyper parameters (using default caret search grid) – hint: don’t forget to scale the data.
+
+```{r}
+set.seed(123)
+
+ctrl_nnet <- trainControl(
+  method  = "repeatedcv",
+  number  = 5,
+  repeats = 2
+)
+
+nnet_model <- train(
+  Sales ~ .,
+  data       = Carseats_Filtered,
+  method     = "nnet",
+  preProcess = c("center", "scale"),   # Z Score scaling
+  trControl  = ctrl_nnet,
+  linout     = TRUE,   # linear output for regression
+  trace      = FALSE   # suppress training trace
+)
+```
+
+```{r}
+# NN model Results
+nnet_model
+```
+
+```{r}
+nnet_model$results
+```
+
+```{r}
+nnet_model$bestTune
+```
+
+```{r}
+# Extract R-squared for the best hyperparameters
+best_row_index <- which.max(nnet_model$results$Rsquared)
+nnet_best_row  <- nnet_model$results[best_row_index, ]
+
+nnet_r2 <- nnet_best_row$Rsquared
+cat("The R-Squared for the Neural Network with the best hyper parameter:",round(nnet_r2,3))
+```
+
+**Answer:**
+
+A feed-forward neural network was trained using centered and scaled predictors and evaluated with repeated 5-fold cross-validation. Several combinations of hidden-layer size (1, 3, 5) and weight-decay values (0, 0.0001, 0.1) were tested.
+
+Based on the cross-validated RMSE, the best-performing model used **size = 1** and **decay = 0.1**. This configuration achieved an **R-squared of approximately 0.354**, which indicates that the neural network explains about 35% of the variation in Sales.
+
+Across the three modeling approaches linear SVM, tuned SVM, and neural network regression, the predictive performance was almost similar, with R-squared values ranging from approximately **0.34 to 0.38**. The simple linear SVM achieved an R-squared of about **0.375**, while the tuned SVM models produced r-squared values between **0.346 and 0.347**, this indicates that adjusting the cost parameter did not significantly improve model performance. The neural network achieved an R-squared of **0.354**, offering a slight improvement over simple Linear SVM model but not exceeding the best tuned SVM model results.
+
+Overall, all three models captured only a small portion of the variability in Sales, suggesting that the available predictors offer limited explanatory power and that the underlying pattern may be moderately nonlinear. While the neural network provided marginal gains, the linear SVM delivered comparable accuracy with far simpler structure.
+
+### QB4. Consider the following input:
+
+• Sales=9
+• Price=6.54
+• Population=124
+• Advertising=0
+• Age=76
+• Income= 110
+• Education=10
+
+### What will be the estimated Sales for this record using the above neuralnet model?
+
+```{r}
+# New record: predictors values
+new_record <- data.frame(
+  Price       = 6.54,
+  Advertising = 0,
+  Population  = 124,
+  Age         = 76,
+  Income      = 110,
+  Education   = 10
+)
+
+# Predicted Sales using the neural network model
+nn_pred <- predict(nnet_model, newdata = new_record)
+
+cat("The predicted sales unit for the given input values using Neural Network Model:", round(nn_pred,3),"\n") 
+```
+
+```{r}
+# For comparision purpuse
+tuned_svm <- predict(svm_linear_grid_model, newdata = new_record)
+cat("The predicted sales unit for the given input values using tuned SVM model:", round(tuned_svm,3),"\n") 
+```
+
+```{r}
+linear_svm <- predict(svm_linear_model, new_record)
+cat("The predicted sales unit for the given input values using simple Linear SVM model:", round(linear_svm,3),"\n") 
+```
+
+Using the best neural network model selected through repeated 5-fold cross-validation (size = 1, decay = 0.1), the predicted Sales value for the given record was **11.46 units**. The actual Sales value for this observation is **9 units, which results in an error of estimate of approximately 2.46 units**.
+
+This indicates that the model **overestimates** Sales for this case by about 2.46 units. The error reflects the moderate overall predictive accuracy observed across the models and Neural network performed best among all the three models for a new record though tuned svm had better R-Squared value for best tune model.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
